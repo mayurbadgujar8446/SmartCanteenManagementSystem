@@ -21,7 +21,7 @@ SemProj/ (Ready to move anywhere!)
 ├── 🎨 TEMPLATES (HTML Files)
 │   ├── index.html           # Homepage
 │   ├── login.html           # User login  
-│   ├── singup.html          # User registration
+│   ├── signup.html          # User registration
 │   ├── otp.html             # OTP verification
 │   ├── chose.html           # User dashboard
 │   ├── menu.html            # Menu display
@@ -72,27 +72,25 @@ python app.py
 Everything is configured in `config.py`:
 
 ### Database Settings
+Configure via environment variables (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`) or `config.py`:
 ```python
 DB_CONFIG = {
     "host": "localhost",
-    "user": "root", 
-    "password": "Ahmad@27",  # Change to your MySQL password
+    "user": "root",
+    "password": "your_mysql_password",
     "database": "Canteen_Database"
 }
 ```
 
 ### Admin Credentials
-```python
-ADMIN_EMAIL = "recessbites4@gmail.com"
-ADMIN_PASSWORD = "12332112"
-```
+Set via environment variables `ADMIN_EMAIL` and `ADMIN_PASSWORD` (configured in `config.py`).
 
 ### Server Settings  
 ```python
 APP_CONFIG = {
-    "host": "0.0.0.0",    # Listen on all network interfaces
+    "host": "127.0.0.1",  # Set HOST=0.0.0.0 to listen on all interfaces
     "port": 5000,         # Port number
-    "debug": True         # Enable debug mode
+    "debug": False        # Enable debug mode only in local development
 }
 ```
 

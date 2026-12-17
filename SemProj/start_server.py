@@ -4,133 +4,138 @@ Portable Startup Script for Recess Bites Canteen Management System
 Works on Windows, macOS, and Linux
 """
 
-import sys
-import subprocess
+import importlib
 import os
 import platform
+import subprocess
+import sys
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def safe_pause():
+    """Pause safely even if stdin is non-interactive."""
+    try:
+        input("Press Enter to exit...")
+    except EOFError:
+        pass
+
 
 def check_python_version():
-    """Check if Python version is suitable"""
+    """Check if Python version is suitable."""
     if sys.version_info < (3, 7):
-        print("❌ Python 3.7 or higher is required")
-        print(f"   Current version: {sys.version}")
+        print("Python 3.7 or higher is required")
+        print(f"Current version: {sys.version}")
         return False
-    print(f"✅ Python {sys.version.split()[0]} found")
+    print(f"Python {sys.version.split()[0]} found")
     return True
+
 
 def install_requirements():
-    """Install required packages"""
-    packages = [
-        "flask",
-        "mysql-connector-python", 
-        "yagmail",
-        "werkzeug"
-    ]
-    
-    print("📦 Installing/checking required packages...")
-    
-    for package in packages:
+    """Check and install required packages using requirements.txt when available."""
+    required_modules = {
+        "flask": "flask",
+        "mysql-connector-python": "mysql.connector",
+        "yagmail": "yagmail",
+        "werkzeug": "werkzeug",
+    }
+
+    print("Checking required packages...")
+    missing = []
+    for package, module_name in required_modules.items():
         try:
-            print(f"   Checking {package}...", end=" ")
-            __import__(package.replace('-', '_'))
-            print("✅ Found")
+            importlib.import_module(module_name)
+            print(f"  [OK] {package}")
         except ImportError:
-            print("❌ Not found, installing...")
-            try:
-                subprocess.check_call([sys.executable, "-m", "pip", "install", package])
-                print(f"   ✅ {package} installed successfully")
-            except subprocess.CalledProcessError:
-                print(f"   ❌ Failed to install {package}")
-                return False
-    
-    return True
+            print(f"  [MISSING] {package}")
+            missing.append(package)
+
+    if not missing:
+        return True
+
+    req_file = os.path.join(BASE_DIR, "requirements.txt")
+    cmd = (
+        [sys.executable, "-m", "pip", "install", "-r", req_file]
+        if os.path.exists(req_file)
+        else [sys.executable, "-m", "pip", "install", *missing]
+    )
+    try:
+        subprocess.check_call(cmd)
+        return True
+    except subprocess.CalledProcessError:
+        print("Failed to install required packages.")
+        return False
+
 
 def validate_environment():
-    """Validate the application environment"""
-    print("🔍 Validating environment...")
-    
-    # Check if config.py exists and is valid
+    """Validate the application environment."""
+    print("Validating environment...")
     try:
-        from config import validate_config, print_startup_info
+        from config import validate_config
+
         if validate_config():
             return True
-        else:
-            print("❌ Configuration validation failed")
-            return False
+        print("Configuration validation failed")
+        return False
     except ImportError:
-        print("❌ config.py not found or invalid")
+        print("config.py not found or invalid")
         return False
-    except Exception as e:
-        print(f"❌ Configuration error: {e}")
+    except Exception as exc:
+        print(f"Configuration error: {exc}")
         return False
+
 
 def print_banner():
-    """Print startup banner"""
-    print("\n" + "="*60)
-    print("🍽️  RECESS BITES CANTEEN MANAGEMENT SYSTEM")
-    print("="*60)
-    print(f"🖥️  Platform: {platform.system()} {platform.release()}")
-    print(f"🐍 Python: {sys.version.split()[0]}")
-    print(f"📁 Directory: {os.getcwd()}")
-    print("="*60)
+    """Print startup banner."""
+    print("\n" + "=" * 60)
+    print("RECESS BITES CANTEEN MANAGEMENT SYSTEM")
+    print("=" * 60)
+    print(f"Platform: {platform.system()} {platform.release()}")
+    print(f"Python: {sys.version.split()[0]}")
+    print(f"Directory: {BASE_DIR}")
+    print("=" * 60)
+
 
 def main():
-    """Main startup function"""
+    """Main startup function."""
+    os.chdir(BASE_DIR)
     print_banner()
-    
-    # Check Python version
+
     if not check_python_version():
-        input("Press Enter to exit...")
+        safe_pause()
         return 1
-    
-    # Install requirements
+
     if not install_requirements():
-        print("❌ Failed to install required packages")
-        input("Press Enter to exit...")
+        safe_pause()
         return 1
-    
-    # Validate environment
+
     if not validate_environment():
-        print("❌ Environment validation failed")
-        print("   Please check your config.py and database settings")
-        input("Press Enter to exit...")
+        print("Please check your config.py and environment variables.")
+        safe_pause()
         return 1
-    
-    print("\n✅ All checks passed!")
-    print("\n🚀 Starting Recess Bites Server...")
-    print("\n💡 Access the application at:")
-    print("   👉 http://localhost:5000")
-    print("\n📌 Default Admin Login:")
-    print("   Email: recessbites4@gmail.com")
-    print("   Password: 12332112")
-    print("\n🔧 To stop the server, press Ctrl+C")
-    print("-" * 60)
-    
-    # Import and start the application
+
     try:
-        from app import app
-        from config import APP_CONFIG
-        
-        # Show startup info
-        from config import print_startup_info
+        from app import app, init_db
+        from config import APP_CONFIG, print_startup_info
+
+        init_db()
         print_startup_info()
-        
-        # Start the server
+        print("\nStarting Recess Bites Server... (Press Ctrl+C to stop)\n")
         app.run(
-            debug=APP_CONFIG['debug'],
-            host=APP_CONFIG['host'],
-            port=APP_CONFIG['port']
+            debug=APP_CONFIG["debug"],
+            host=APP_CONFIG["host"],
+            port=APP_CONFIG["port"],
         )
-        
     except KeyboardInterrupt:
-        print("\n\n👋 Server stopped by user")
-    except Exception as e:
-        print(f"\n❌ Server error: {e}")
-        input("Press Enter to exit...")
+        print("\nServer stopped by user")
+    except Exception as exc:
+        print(f"\nServer error: {exc}")
+        safe_pause()
         return 1
-    
-    print("\n👋 Server stopped. Thanks for using Recess Bites!")
+
+    print("\nServer stopped. Thanks for using Recess Bites!")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

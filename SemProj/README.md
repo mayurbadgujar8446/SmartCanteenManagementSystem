@@ -77,9 +77,7 @@ DB_CONFIG = {
 ```
 
 ### Admin Credentials
-Default admin login (changeable in `config.py`):
-- **Email**: recessbites4@gmail.com
-- **Password**: 12332112
+Set via environment variables (`ADMIN_EMAIL`, `ADMIN_PASSWORD`) or in `config.py`.
 
 ### Email Configuration
 For OTP functionality, configure your Gmail settings in `config.py`:
@@ -105,7 +103,7 @@ ReccessBites/
 ├── templates/           # HTML templates
 │   ├── index.html       # Homepage
 │   ├── login.html       # Login page
-│   ├── singup.html      # Registration page
+│   ├── signup.html      # Registration page
 │   ├── otp.html         # OTP verification
 │   ├── chose.html       # User dashboard
 │   ├── menu.html        # Menu display
