@@ -4,19 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reward Points - Recess Bites</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
         }
 
         body {
             background: url("{{ url_for('static', filename='images/BGG1.jpg') }}") no-repeat center center/cover;
             min-height: 100vh;
             padding: 20px;
-            backdrop-filter: blur(1px);
         }
 
         .container {
@@ -75,7 +77,7 @@
 
         .points-label {
             font-size: 1.2rem;
-            opacity: 0.9;
+            opacity: 0.95;
         }
 
         .points-value {
@@ -111,7 +113,7 @@
         }
 
         .input-group label {
-            min-width: 120px;
+            min-width: 140px;
             color: #ddd;
             font-weight: 500;
         }
@@ -127,7 +129,7 @@
         }
 
         .input-group input::placeholder {
-            color: rgba(255,255,255,0.6);
+            color: rgba(255,255,255,0.65);
         }
 
         .redeem-btn {
@@ -161,7 +163,7 @@
         }
 
         .info-box h4 {
-            color: #2196F3;
+            color: #64b5f6;
             margin-bottom: 10px;
         }
 
@@ -172,7 +174,7 @@
 
         .info-list li {
             margin-bottom: 8px;
-            padding-left: 20px;
+            padding-left: 24px;
             position: relative;
         }
 
@@ -187,32 +189,32 @@
             padding: 40px 20px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 15px;
-            color: #aaa;
+            color: #ddd;
         }
 
         .no-points h3 {
             margin-bottom: 15px;
-            color: #666;
+            color: #fff;
         }
 
         @media (max-width: 768px) {
             .container {
                 padding: 20px;
             }
-            
+
             .header h1 {
                 font-size: 2rem;
             }
-            
+
             .points-number {
                 font-size: 2.5rem;
             }
-            
+
             .input-group {
                 flex-direction: column;
                 align-items: stretch;
             }
-            
+
             .input-group label {
                 min-width: auto;
             }
@@ -220,35 +222,36 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    {% set safe_points = (points or 0)|float %}
+    <main class="container">
         <a href="{{ url_for('user_dashboard') }}" class="back-btn">← Back to Dashboard</a>
-        
+
         <div class="header">
-            <h1>🎁 Reward Points</h1>
+            <h1><span aria-hidden="true">🎁</span> Reward Points</h1>
             <p>Your loyalty rewards</p>
         </div>
 
         <div class="points-display">
-            <div class="points-number">{{ points }}</div>
+            <div class="points-number">{{ "%.2f"|format(safe_points) if safe_points % 1 else safe_points|int }}</div>
             <div class="points-label">RB Points Available</div>
             <div class="points-value">
-                💰 Worth: ₹{{ points }} (1 point = ₹1)
+                💰 Worth: ₹{{ "%.2f"|format(safe_points) }} (1 point = ₹1)
             </div>
         </div>
 
-        {% if points > 0 %}
+        {% if safe_points > 0 %}
         <div class="redemption-section">
             <h3>💸 Redeem Points</h3>
             <div class="redeem-form">
                 <div class="input-group">
                     <label for="points-to-redeem">Points to Redeem:</label>
-                    <input type="number" id="points-to-redeem" min="1" max="{{ points }}" placeholder="Enter points">
+                    <input type="number" id="points-to-redeem" min="0.01" step="0.01" max="{{ safe_points }}" placeholder="Enter points">
                 </div>
                 <div class="input-group">
                     <label for="money-equivalent">Money Equivalent:</label>
                     <input type="text" id="money-equivalent" readonly placeholder="₹0">
                 </div>
-                <button class="redeem-btn" onclick="redeemPoints()">
+                <button type="button" class="redeem-btn" id="redeem-btn" onclick="redeemPoints()">
                     🎯 Redeem Points
                 </button>
             </div>
@@ -265,68 +268,80 @@
             </ul>
         </div>
 
-        {% if points == 0 %}
+        {% if safe_points == 0 %}
         <div class="no-points">
             <h3>🎁 Start Earning Points!</h3>
             <p>Make orders worth ₹100 or more to earn reward points.</p>
             <p>Every ₹100 spent = 10 RB points!</p>
             <br>
-            <a href="{{ url_for('show_menu') }}" style="color: #4CAF50; text-decoration: none; font-weight: bold;">
+            <a href="{{ url_for('show_menu') }}" style="color: #81c784; text-decoration: none; font-weight: bold;">
                 🍴 Browse Menu
             </a>
         </div>
         {% endif %}
-    </div>
+    </main>
 
     <script>
-        // Update money equivalent when points input changes
+        const CSRF_TOKEN = {{ csrf_token()|tojson }};
+        const REDEEM_URL = {{ url_for('redeem_points')|tojson }};
+        const LOGIN_URL = {{ url_for('login')|tojson }};
+        const AVAILABLE_POINTS = {{ safe_points|tojson }};
+
         document.getElementById('points-to-redeem')?.addEventListener('input', function() {
-            const points = parseInt(this.value) || 0;
+            const val = parseFloat(this.value);
+            const points = Number.isFinite(val) && val > 0 ? val : 0;
             const moneyEquivalent = document.getElementById('money-equivalent');
             if (moneyEquivalent) {
-                moneyEquivalent.value = `₹${points}`;
+                moneyEquivalent.value = `₹${points.toFixed(2)}`;
             }
         });
 
-        function redeemPoints() {
-            const pointsToRedeem = parseInt(document.getElementById('points-to-redeem').value);
-            const availablePoints = {{ points }};
-            
-            if (!pointsToRedeem || pointsToRedeem <= 0) {
+        async function redeemPoints() {
+            const pointsInput = document.getElementById('points-to-redeem');
+            const pointsToRedeem = parseFloat(pointsInput?.value);
+
+            if (!Number.isFinite(pointsToRedeem) || pointsToRedeem <= 0) {
                 alert('❌ Please enter a valid number of points to redeem');
                 return;
             }
-            
-            if (pointsToRedeem > availablePoints) {
-                alert(`❌ You only have ${availablePoints} points available`);
+
+            if (pointsToRedeem > AVAILABLE_POINTS) {
+                alert(`❌ You only have ${AVAILABLE_POINTS} points available`);
                 return;
             }
-            
-            const confirmation = confirm(`🎯 Redeem ${pointsToRedeem} points for ₹${pointsToRedeem}?\n\nThis will add ₹${pointsToRedeem} to your balance.`);
-            
-            if (confirmation) {
-                fetch('/redeem-points', {
+
+            const confirmation = confirm(`🎯 Redeem ${pointsToRedeem} points for ₹${pointsToRedeem.toFixed(2)}?\n\nThis will add ₹${pointsToRedeem.toFixed(2)} to your balance.`);
+            if (!confirmation) return;
+
+            const btn = document.getElementById('redeem-btn');
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(REDEEM_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'X-CSRF-Token': CSRF_TOKEN,
                     },
-                    body: JSON.stringify({
-                        points: pointsToRedeem
-                    })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        alert(`✅ ${data.message}\n\n🎁 Remaining Points: ${data.new_points}\n💰 New Balance: ₹${data.new_balance}`);
-                        location.reload(); // Refresh to show updated points
-                    } else {
-                        alert(`❌ ${data.message}`);
-                    }
-                })
-                .catch(error => {
-                    alert('Error redeeming points. Please try again.');
-                    console.error('Error:', error);
+                    body: JSON.stringify({ points: pointsToRedeem })
                 });
+                if (response.status === 401) {
+                    alert('Session expired. Please log in again.');
+                    window.location.href = LOGIN_URL;
+                    return;
+                }
+                const data = await response.json();
+                if (data.success) {
+                    alert(`✅ ${data.message}\n\n🎁 Remaining Points: ${data.new_points}\n💰 New Balance: ₹${data.new_balance}`);
+                    location.reload();
+                } else {
+                    alert(`❌ ${data.message}`);
+                }
+            } catch (error) {
+                alert('Error redeeming points. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                btn.disabled = false;
             }
         }
     </script>

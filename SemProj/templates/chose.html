@@ -4,31 +4,34 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Dashboard — Recess Bites</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: 'Poppins', sans-serif;
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
     }
 
     body {
       background: url("{{ url_for('static', filename='images/BGG1.jpg') }}") no-repeat center center/cover;
-      height: 100vh;
+      min-height: 100vh;
+      padding: 20px;
       display: flex;
       justify-content: center;
       align-items: center;
-      backdrop-filter: blur(1px);
     }
 
     .container {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 20px;
       padding: 40px;
       max-width: 800px;
-      width: 90%;
+      width: 100%;
       box-shadow: 0 0 30px rgba(0,0,0,0.3);
     }
 
@@ -45,17 +48,37 @@
     }
 
     .user-info {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       padding: 15px;
       border-radius: 10px;
-      margin-bottom: 30px;
+      margin-bottom: 24px;
       text-align: center;
       color: white;
     }
 
+    .flash-messages {
+      margin-bottom: 20px;
+    }
+
+    .flash-message {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .flash-success {
+      background: rgba(76, 175, 80, 0.75);
+    }
+
+    .flash-error {
+      background: rgba(244, 67, 54, 0.75);
+    }
+
     .actions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 20px;
       width: 100%;
     }
@@ -104,184 +127,197 @@
       .actions {
         grid-template-columns: 1fr;
       }
-      
+
       .container {
         padding: 20px;
       }
-      
+
       .header h1 {
         font-size: 2rem;
       }
     }
   </style>
 </head>
-<body> 
+<body>
   <main class="container">
     <div class="header">
-      <h1>🍽️ Dashboard</h1>
+      <h1><span aria-hidden="true">🍽️</span> Dashboard</h1>
       <div class="user-info">
         <p>Welcome, {{ session.user_name }}!</p>
         <p>Email: {{ session.user_email }}</p>
       </div>
     </div>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages" role="alert">
+          {% for category, message in messages %}
+            <div class="flash-message {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
     <nav class="actions" aria-label="Canteen actions">
       <a href="{{ url_for('show_menu') }}" class="action" id="Canteen">
-        <span class="emoji">🍽️</span>
+        <span class="emoji" aria-hidden="true">🍽️</span>
         <span class="label">Canteen Menu</span>
       </a>
-      
-      <button class="action" id="deposit" onclick="handleDeposit()">
-        <span class="emoji">💵</span>
+
+      <button type="button" class="action" id="deposit" onclick="handleDeposit()">
+        <span class="emoji" aria-hidden="true">💵</span>
         <span class="label">Deposit Money</span>
       </button>
-      
-      <button class="action" id="withdraw" onclick="handleWithdraw()">
-        <span class="emoji">💸</span>
+
+      <button type="button" class="action" id="withdraw" onclick="handleWithdraw()">
+        <span class="emoji" aria-hidden="true">💸</span>
         <span class="label">Withdraw Money</span>
       </button>
-      
-      <button class="action" id="balance" onclick="checkBalance()">
-        <span class="emoji">🏦</span>
+
+      <button type="button" class="action" id="balance" onclick="checkBalance()">
+        <span class="emoji" aria-hidden="true">🏦</span>
         <span class="label">Check Balance</span>
       </button>
-      
-      <button class="action" id="transfer" onclick="handleTransfer()">
-        <span class="emoji">🔄</span>
+
+      <button type="button" class="action" id="transfer" onclick="handleTransfer()">
+        <span class="emoji" aria-hidden="true">🔄</span>
         <span class="label">Transfer Money</span>
       </button>
-      
+
       <a href="{{ url_for('feedback') }}" class="action" id="Feedback">
-        <span class="emoji">🙋</span>
+        <span class="emoji" aria-hidden="true">🙋</span>
         <span class="label">Feedback</span>
       </a>
-      
-      <button class="action" id="OrderHistory" onclick="showOrderHistory()">
-        <span class="emoji">🍔</span>
+
+      <a href="{{ url_for('order_history') }}" class="action" id="OrderHistory">
+        <span class="emoji" aria-hidden="true">🍔</span>
         <span class="label">Order History</span>
-      </button>
-      
-      <button class="action" id="TransactionHistory" onclick="showTransactionHistory()">
-        <span class="emoji">💳</span>
+      </a>
+
+      <a href="{{ url_for('transaction_history') }}" class="action" id="TransactionHistory">
+        <span class="emoji" aria-hidden="true">💳</span>
         <span class="label">Transaction History</span>
-      </button>
-      
-      <button class="action" id="RewardPoint" onclick="showRewardPoints()">
-        <span class="emoji">🎁</span>
+      </a>
+
+      <a href="{{ url_for('reward_points') }}" class="action" id="RewardPoint">
+        <span class="emoji" aria-hidden="true">🎁</span>
         <span class="label">Reward Points</span>
-      </button>
-      
+      </a>
+
       <a href="{{ url_for('logout') }}" class="action logout-btn" id="Logout">
-        <span class="emoji">🚪</span>
+        <span class="emoji" aria-hidden="true">🚪</span>
         <span class="label">Logout</span>
       </a>
     </nav>
   </main>
 
   <script>
-    function checkBalance() {
-      fetch('/balance')
-        .then(response => response.json())
-        .then(data => {
-          alert(`💰 Your Account Summary:\n\n💵 Balance: ₹${data.balance}\n🎁 RB Points: ${data.points}\n\n💡 Tip: Spend ₹100+ to earn reward points!`);
-        })
-        .catch(error => {
-          alert('Error fetching balance');
-        });
+    const CSRF_TOKEN = {{ csrf_token()|tojson }};
+    const URLS = {
+      balance: {{ url_for('check_balance')|tojson }},
+      deposit: {{ url_for('deposit_money')|tojson }},
+      withdraw: {{ url_for('withdraw_money')|tojson }},
+      transfer: {{ url_for('transfer_money')|tojson }},
+      login: {{ url_for('login')|tojson }},
+    };
+
+    async function fetchJson(url, options = {}) {
+      const response = await fetch(url, options);
+      if (response.status === 401) {
+        alert('Session expired. Please log in again.');
+        window.location.href = URLS.login;
+        return null;
+      }
+      return response.json();
     }
 
-    function handleDeposit() {
-      const amount = prompt('💰 Enter amount to deposit:');
-      if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
-        fetch('/deposit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            amount: parseFloat(amount)
-          })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            alert(`✅ ${data.message}\nNew Balance: ₹${data.new_balance}`);
-          } else {
-            alert(`❌ ${data.message}`);
-          }
-        })
-        .catch(error => {
-          alert('Error processing deposit. Please try again.');
-        });
+    async function checkBalance() {
+      try {
+        const data = await fetchJson(URLS.balance);
+        if (!data) return;
+        if (data.error) {
+          alert(data.error);
+          return;
+        }
+        alert(`💰 Your Account Summary:\n\n💵 Balance: ₹${data.balance}\n🎁 RB Points: ${data.points}\n\n💡 Tip: Spend ₹100+ to earn reward points!`);
+      } catch {
+        alert('Error fetching balance.');
       }
     }
 
-    function handleWithdraw() {
-      const amount = prompt('💸 Enter amount to withdraw:');
-      if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
-        fetch('/withdraw', {
+    async function handleDeposit() {
+      const raw = prompt('💰 Enter amount to deposit (₹1 - ₹50,000):');
+      if (raw === null) return;
+      const amount = parseFloat(raw);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        alert('❌ Please enter a valid positive amount.');
+        return;
+      }
+      try {
+        const data = await fetchJson(URLS.deposit, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': CSRF_TOKEN,
           },
-          body: JSON.stringify({
-            amount: parseFloat(amount)
-          })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            alert(`✅ ${data.message}\nNew Balance: ₹${data.new_balance}`);
-          } else {
-            alert(`❌ ${data.message}`);
-          }
-        })
-        .catch(error => {
-          alert('Error processing withdrawal. Please try again.');
+          body: JSON.stringify({ amount }),
         });
+        if (!data) return;
+        alert(data.success ? `✅ ${data.message}\nNew Balance: ₹${data.new_balance}` : `❌ ${data.message}`);
+      } catch {
+        alert('Error processing deposit. Please try again.');
       }
     }
 
-    function handleTransfer() {
-      const email = prompt('📧 Enter recipient email:');
+    async function handleWithdraw() {
+      const raw = prompt('💸 Enter amount to withdraw:');
+      if (raw === null) return;
+      const amount = parseFloat(raw);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        alert('❌ Please enter a valid positive amount.');
+        return;
+      }
+      try {
+        const data = await fetchJson(URLS.withdraw, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': CSRF_TOKEN,
+          },
+          body: JSON.stringify({ amount }),
+        });
+        if (!data) return;
+        alert(data.success ? `✅ ${data.message}\nNew Balance: ₹${data.new_balance}` : `❌ ${data.message}`);
+      } catch {
+        alert('Error processing withdrawal. Please try again.');
+      }
+    }
+
+    async function handleTransfer() {
+      const email = (prompt('📧 Enter recipient email:') || '').trim();
       if (!email) return;
-      
-      const amount = prompt(`💸 Enter amount to transfer to ${email}:`);
-      if (email && amount && !isNaN(amount) && parseFloat(amount) > 0) {
-        fetch('/transfer', {
+
+      const raw = prompt(`💸 Enter amount to transfer to ${email}:`);
+      if (raw === null) return;
+      const amount = parseFloat(raw);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        alert('❌ Please enter a valid positive amount.');
+        return;
+      }
+      try {
+        const data = await fetchJson(URLS.transfer, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': CSRF_TOKEN,
           },
-          body: JSON.stringify({
-            recipient_email: email,
-            amount: parseFloat(amount)
-          })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            alert(`✅ ${data.message}\nNew Balance: ₹${data.new_balance}`);
-          } else {
-            alert(`❌ ${data.message}`);
-          }
-        })
-        .catch(error => {
-          alert('Error processing transfer. Please try again.');
+          body: JSON.stringify({ recipient_email: email, amount }),
         });
+        if (!data) return;
+        alert(data.success ? `✅ ${data.message}\nNew Balance: ₹${data.new_balance}` : `❌ ${data.message}`);
+      } catch {
+        alert('Error processing transfer. Please try again.');
       }
-    }
-
-    function showOrderHistory() {
-      window.location.href = '/order-history';
-    }
-
-    function showTransactionHistory() {
-      window.location.href = '/transaction-history';
-    }
-
-    function showRewardPoints() {
-      window.location.href = '/reward-points';
     }
   </script>
 </body>

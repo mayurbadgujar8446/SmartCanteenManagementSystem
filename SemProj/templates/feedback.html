@@ -4,19 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Feedback - Recess Bites</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
         }
 
         body {
             background: url("{{ url_for('static', filename='images/BGG1.jpg') }}") no-repeat center center/cover;
             min-height: 100vh;
             padding: 20px;
-            backdrop-filter: blur(1px);
         }
 
         .container {
@@ -60,6 +62,7 @@
 
         .form-section {
             background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 15px;
             padding: 25px;
             margin-bottom: 20px;
@@ -69,14 +72,19 @@
             margin-bottom: 20px;
         }
 
-        .form-group label {
+        .form-group > label,
+        .form-group fieldset > legend {
             display: block;
             margin-bottom: 8px;
             color: #ddd;
             font-weight: 500;
         }
 
-        .form-group input,
+        .form-group fieldset {
+            border: none;
+        }
+
+        .form-group input[type="text"],
         .form-group textarea,
         .form-group select {
             width: 100%;
@@ -90,7 +98,7 @@
             font-family: inherit;
         }
 
-        .form-group input:focus,
+        .form-group input[type="text"]:focus,
         .form-group textarea:focus,
         .form-group select:focus {
             background: rgba(255,255,255,0.3);
@@ -100,12 +108,18 @@
 
         .form-group input::placeholder,
         .form-group textarea::placeholder {
-            color: rgba(255,255,255,0.6);
+            color: rgba(255,255,255,0.65);
         }
 
         .form-group textarea {
             resize: vertical;
             min-height: 120px;
+        }
+
+        .form-group select option {
+            background: #222;
+            color: white;
+            padding: 10px;
         }
 
         .submit-btn {
@@ -137,15 +151,15 @@
         }
 
         .flash-success {
-            background: rgba(76, 175, 80, 0.2);
-            border: 1px solid rgba(76, 175, 80, 0.5);
-            color: #4CAF50;
+            background: rgba(76, 175, 80, 0.25);
+            border: 1px solid rgba(76, 175, 80, 0.6);
+            color: #81c784;
         }
 
         .flash-error {
-            background: rgba(244, 67, 54, 0.2);
-            border: 1px solid rgba(244, 67, 54, 0.5);
-            color: #f44336;
+            background: rgba(244, 67, 54, 0.25);
+            border: 1px solid rgba(244, 67, 54, 0.6);
+            color: #ef9a9a;
         }
 
         .info-box {
@@ -157,7 +171,7 @@
         }
 
         .info-box h4 {
-            color: #2196F3;
+            color: #64b5f6;
             margin-bottom: 10px;
         }
 
@@ -169,7 +183,7 @@
 
         .info-list li {
             margin-bottom: 8px;
-            padding-left: 20px;
+            padding-left: 24px;
             position: relative;
         }
 
@@ -179,31 +193,38 @@
             left: 0;
         }
 
-        /* Rating System Styles */
         .rating-container {
             margin: 10px 0;
         }
 
         .star-rating {
-            display: flex;
+            display: inline-flex;
             flex-direction: row-reverse;
             justify-content: flex-end;
-            gap: 5px;
+            gap: 6px;
             margin-bottom: 10px;
+            position: relative;
         }
 
         .star-rating input[type="radio"] {
-            display: none;
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
         }
 
         .star-rating label {
             font-size: 30px;
-            color: #555;
+            color: #666;
             cursor: pointer;
-            transition: color 0.3s ease;
-            display: block;
-            margin: 0;
-            padding: 0;
+            transition: color 0.2s ease;
+            display: inline-block;
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .star-rating input[type="radio"]:focus-visible + label {
+            outline: 2px solid #FFD700;
         }
 
         .star-rating label:hover,
@@ -214,12 +235,12 @@
         }
 
         .rating-text {
-            color: #aaa;
+            color: #bbb;
             font-size: 14px;
             font-style: italic;
+            display: block;
         }
 
-        /* Category Ratings */
         .category-ratings {
             display: grid;
             gap: 15px;
@@ -238,61 +259,50 @@
 
         .category-label {
             font-weight: 500;
-            min-width: 130px;
+            min-width: 150px;
             color: #ddd;
         }
 
         .category-select {
             flex: 1;
-            min-width: 200px;
+            min-width: 180px;
         }
 
-        /* Form enhancements */
-        .form-group select option {
-            background: #333;
-            color: white;
-            padding: 10px;
-        }
-
-        .form-section {
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-@media (max-width: 768px) {
+        @media (max-width: 768px) {
             .container {
                 padding: 20px;
             }
-            
+
             .header h1 {
                 font-size: 2rem;
             }
-            
+
             .category-item {
                 flex-direction: column;
-                align-items: flex-start;
+                align-items: stretch;
             }
-            
+
             .category-label {
                 min-width: auto;
-                margin-bottom: 8px;
+                margin-bottom: 4px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
+    <main class="container">
         <a href="{{ url_for('user_dashboard') }}" class="back-btn">← Back to Dashboard</a>
-        
+
         <div class="header">
-            <h1>🙋 Feedback & Complaints</h1>
+            <h1><span aria-hidden="true">🙋</span> Feedback &amp; Complaints</h1>
             <p>Help us improve our service</p>
         </div>
 
-        {% with messages = get_flashed_messages() %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                <div class="flash-messages">
-                    {% for message in messages %}
-                        <div class="flash-message flash-success">{{ message }}</div>
+                <div class="flash-messages" role="alert">
+                    {% for category, message in messages %}
+                        <div class="flash-message {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">{{ message }}</div>
                     {% endfor %}
                 </div>
             {% endif %}
@@ -305,40 +315,41 @@
                 <li>Rate specific aspects: food quality, service speed, cleanliness, and staff behavior</li>
                 <li>Select the appropriate feedback/complaint type for better categorization</li>
                 <li>Choose priority level to help us address urgent issues quickly</li>
-                <li>Provide detailed description to help us understand your experience</li>
-                <li>All feedback is reviewed by management and used to improve our service</li>
+                <li>Provide a detailed description (at least 10 characters)</li>
             </ul>
         </div>
 
         <div class="form-section">
-            <form method="POST">
-                <!-- Overall Rating Section -->
+            <form method="POST" action="{{ url_for('feedback') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <div class="form-group">
-                    <label for="overall_rating">🌟 Overall Experience Rating:</label>
-                    <div class="rating-container">
-                        <div class="star-rating">
-                            <input type="radio" id="star5" name="overall_rating" value="5">
-                            <label for="star5" title="Excellent">⭐</label>
-                            <input type="radio" id="star4" name="overall_rating" value="4">
-                            <label for="star4" title="Good">⭐</label>
-                            <input type="radio" id="star3" name="overall_rating" value="3">
-                            <label for="star3" title="Average">⭐</label>
-                            <input type="radio" id="star2" name="overall_rating" value="2">
-                            <label for="star2" title="Poor">⭐</label>
-                            <input type="radio" id="star1" name="overall_rating" value="1">
-                            <label for="star1" title="Very Poor">⭐</label>
+                    <fieldset>
+                        <legend>🌟 Overall Experience Rating:</legend>
+                        <div class="rating-container">
+                            <div class="star-rating">
+                                <input type="radio" id="star5" name="overall_rating" value="5">
+                                <label for="star5" title="Excellent">★</label>
+                                <input type="radio" id="star4" name="overall_rating" value="4">
+                                <label for="star4" title="Good">★</label>
+                                <input type="radio" id="star3" name="overall_rating" value="3">
+                                <label for="star3" title="Average">★</label>
+                                <input type="radio" id="star2" name="overall_rating" value="2">
+                                <label for="star2" title="Poor">★</label>
+                                <input type="radio" id="star1" name="overall_rating" value="1">
+                                <label for="star1" title="Very Poor">★</label>
+                            </div>
+                            <span class="rating-text">Select your overall rating</span>
                         </div>
-                        <span class="rating-text">Select your overall rating</span>
-                    </div>
+                    </fieldset>
                 </div>
 
-                <!-- Service Categories Rating -->
                 <div class="form-group">
                     <label>📊 Rate Different Aspects:</label>
                     <div class="category-ratings">
                         <div class="category-item">
-                            <span class="category-label">🍽️ Food Quality:</span>
-                            <select name="food_quality_rating" class="category-select">
+                            <label for="food_quality_rating" class="category-label">🍽️ Food Quality:</label>
+                            <select id="food_quality_rating" name="food_quality_rating" class="category-select">
                                 <option value="">Rate Food Quality</option>
                                 <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
                                 <option value="4">⭐⭐⭐⭐ Good</option>
@@ -348,8 +359,8 @@
                             </select>
                         </div>
                         <div class="category-item">
-                            <span class="category-label">⚡ Service Speed:</span>
-                            <select name="service_speed_rating" class="category-select">
+                            <label for="service_speed_rating" class="category-label">⚡ Service Speed:</label>
+                            <select id="service_speed_rating" name="service_speed_rating" class="category-select">
                                 <option value="">Rate Service Speed</option>
                                 <option value="5">⭐⭐⭐⭐⭐ Very Fast</option>
                                 <option value="4">⭐⭐⭐⭐ Fast</option>
@@ -359,8 +370,8 @@
                             </select>
                         </div>
                         <div class="category-item">
-                            <span class="category-label">🧹 Cleanliness:</span>
-                            <select name="cleanliness_rating" class="category-select">
+                            <label for="cleanliness_rating" class="category-label">🧹 Cleanliness:</label>
+                            <select id="cleanliness_rating" name="cleanliness_rating" class="category-select">
                                 <option value="">Rate Cleanliness</option>
                                 <option value="5">⭐⭐⭐⭐⭐ Very Clean</option>
                                 <option value="4">⭐⭐⭐⭐ Clean</option>
@@ -370,8 +381,8 @@
                             </select>
                         </div>
                         <div class="category-item">
-                            <span class="category-label">👥 Staff Behavior:</span>
-                            <select name="staff_behavior_rating" class="category-select">
+                            <label for="staff_behavior_rating" class="category-label">👥 Staff Behavior:</label>
+                            <select id="staff_behavior_rating" name="staff_behavior_rating" class="category-select">
                                 <option value="">Rate Staff Behavior</option>
                                 <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
                                 <option value="4">⭐⭐⭐⭐ Good</option>
@@ -383,7 +394,6 @@
                     </div>
                 </div>
 
-                <!-- Complaint Type Section -->
                 <div class="form-group">
                     <label for="complaint_type">📋 Feedback/Complaint Type:</label>
                     <select id="complaint_type" name="complaint_type" required>
@@ -402,7 +412,6 @@
                     </select>
                 </div>
 
-                <!-- Priority Level -->
                 <div class="form-group">
                     <label for="priority">🚨 Issue Priority:</label>
                     <select id="priority" name="priority" required>
@@ -415,18 +424,14 @@
 
                 <div class="form-group">
                     <label for="staff_name">👤 Staff Member Name (if applicable):</label>
-                    <input type="text" id="staff_name" name="staff_name" 
-                           placeholder="Enter staff name (optional)">
+                    <input type="text" id="staff_name" name="staff_name" placeholder="Enter staff name (optional)">
                 </div>
 
                 <div class="form-group">
                     <label for="complaint">📝 Detailed Description:</label>
-                    <textarea id="complaint" name="complaint" 
-                              placeholder="Please provide detailed information about your experience, suggestion, or concern. The more specific you are, the better we can address your feedback..." 
-                              required></textarea>
+                    <textarea id="complaint" name="complaint" placeholder="Please provide detailed information about your experience, suggestion, or concern..." required></textarea>
                 </div>
 
-                <!-- Contact Preference -->
                 <div class="form-group">
                     <label for="contact_preference">📞 Would you like a response?</label>
                     <select id="contact_preference" name="contact_preference">
@@ -442,90 +447,78 @@
             </form>
         </div>
 
-        <div style="text-align: center; color: #aaa; font-size: 14px; margin-top: 20px;">
-            <p>🛡️ Your feedback is anonymous and helps us serve you better</p>
-            <p>📧 Submitted from: {{ session.user_email }}</p>
+        <div style="text-align: center; color: #ccc; font-size: 14px; margin-top: 20px;">
+            <p>📧 Submitted from: {{ session.user_email }} (used for follow-up if requested)</p>
         </div>
-    </div>
+    </main>
 
     <script>
-        // Update rating text based on selection
         document.addEventListener('DOMContentLoaded', function() {
             const starInputs = document.querySelectorAll('.star-rating input[type="radio"]');
             const ratingText = document.querySelector('.rating-text');
-            
+            const submitBtn = document.querySelector('.submit-btn');
+
             starInputs.forEach(input => {
                 input.addEventListener('change', function() {
-                    const rating = this.value;
                     const labels = {
                         '1': '😟 Very Poor - We need to improve',
-                        '2': '😔 Poor - Below expectations', 
+                        '2': '😔 Poor - Below expectations',
                         '3': '😐 Average - Okay service',
                         '4': '😊 Good - Above expectations',
                         '5': '🤩 Excellent - Outstanding service!'
                     };
-                    ratingText.textContent = labels[rating] || 'Select your overall rating';
+                    ratingText.textContent = labels[this.value] || 'Select your overall rating';
                 });
             });
-            
-            // Form validation enhancement
+
+            window.addEventListener('pageshow', function() {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '📤 Submit Feedback';
+            });
+
             const form = document.querySelector('form');
             form.addEventListener('submit', function(e) {
                 const overallRating = document.querySelector('input[name="overall_rating"]:checked');
                 const complaintType = document.getElementById('complaint_type').value;
                 const priority = document.getElementById('priority').value;
                 const description = document.getElementById('complaint').value.trim();
-                
+
                 if (!overallRating) {
                     e.preventDefault();
                     alert('⭐ Please provide an overall rating before submitting your feedback.');
                     return;
                 }
-                
                 if (!complaintType) {
                     e.preventDefault();
                     alert('📋 Please select a feedback/complaint type.');
                     return;
                 }
-                
                 if (!priority) {
                     e.preventDefault();
                     alert('🚨 Please select a priority level.');
                     return;
                 }
-                
                 if (description.length < 10) {
                     e.preventDefault();
                     alert('📝 Please provide a detailed description (at least 10 characters).');
                     return;
                 }
-                
-                // Show submission loading
-                const submitBtn = document.querySelector('.submit-btn');
-                submitBtn.innerHTML = '🔄 Submitting...';
+
+                submitBtn.textContent = '🔄 Submitting...';
                 submitBtn.disabled = true;
             });
-            
-            // Character counter for description
+
             const textArea = document.getElementById('complaint');
             const charCounter = document.createElement('div');
             charCounter.style.cssText = 'font-size: 12px; color: #aaa; text-align: right; margin-top: 5px;';
             textArea.parentNode.appendChild(charCounter);
-            
+
             textArea.addEventListener('input', function() {
                 const length = this.value.length;
                 charCounter.textContent = `${length} characters`;
-                
-                if (length < 10) {
-                    charCounter.style.color = '#f44336';
-                } else if (length < 50) {
-                    charCounter.style.color = '#FF9800';
-                } else {
-                    charCounter.style.color = '#4CAF50';
-                }
+                charCounter.style.color = length < 10 ? '#f44336' : (length < 50 ? '#FF9800' : '#4CAF50');
             });
-            
-            // Trigger initial character count
+
             textArea.dispatchEvent(new Event('input'));
         });
     </script>

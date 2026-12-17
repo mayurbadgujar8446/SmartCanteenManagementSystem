@@ -4,19 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transaction History - Recess Bites</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
         }
 
         body {
             background: url("{{ url_for('static', filename='images/BGG1.jpg') }}") no-repeat center center/cover;
             min-height: 100vh;
             padding: 20px;
-            backdrop-filter: blur(1px);
         }
 
         .container {
@@ -122,12 +124,12 @@
             padding: 60px 20px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 15px;
-            color: #aaa;
+            color: #ddd;
         }
 
         .no-transactions h3 {
             margin-bottom: 15px;
-            color: #666;
+            color: #fff;
         }
 
         .summary {
@@ -164,16 +166,16 @@
                 flex-direction: column;
                 text-align: center;
             }
-            
+
             .transaction-amount {
                 text-align: center;
                 margin-top: 10px;
             }
-            
+
             .container {
                 padding: 20px;
             }
-            
+
             .header h1 {
                 font-size: 2rem;
             }
@@ -181,33 +183,40 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <main class="container">
         <a href="{{ url_for('user_dashboard') }}" class="back-btn">← Back to Dashboard</a>
-        
+
         <div class="header">
-            <h1>💳 Transaction History</h1>
+            <h1><span aria-hidden="true">💳</span> Transaction History</h1>
             <p>Your complete financial activity</p>
         </div>
 
         {% if transactions %}
+        {% set ns = namespace(credit=0, debit=0) %}
         <div class="transaction-grid">
             {% for transaction in transactions %}
-            <div class="transaction-item {% if transaction[2] > 0 %}credit{% else %}debit{% endif %}">
+            {% set amt = (transaction[2] or 0)|float %}
+            {% if amt > 0 %}
+                {% set ns.credit = ns.credit + amt %}
+            {% else %}
+                {% set ns.debit = ns.debit + amt %}
+            {% endif %}
+            <div class="transaction-item {% if amt > 0 %}credit{% else %}debit{% endif %}">
                 <div class="transaction-details">
                     <div class="transaction-type">
-                        {% if transaction[2] > 0 %}
+                        {% if amt > 0 %}
                             💰 Money Received
                         {% else %}
                             💸 Money Spent
                         {% endif %}
                     </div>
-                    <div class="transaction-date">{{ transaction[1] }}</div>
+                    <div class="transaction-date">{{ transaction[1].strftime('%d-%m-%Y %H:%M:%S') if transaction[1] is not string and transaction[1] else transaction[1] }}</div>
                 </div>
-                <div class="transaction-amount {% if transaction[2] > 0 %}amount-credit{% else %}amount-debit{% endif %}">
-                    {% if transaction[2] > 0 %}
-                        +₹{{ transaction[2] }}
+                <div class="transaction-amount {% if amt > 0 %}amount-credit{% else %}amount-debit{% endif %}">
+                    {% if amt > 0 %}
+                        +₹{{ "%.2f"|format(amt) }}
                     {% else %}
-                        ₹{{ transaction[2] }}
+                        -₹{{ "%.2f"|format(amt|abs) }}
                     {% endif %}
                 </div>
             </div>
@@ -222,13 +231,13 @@
             <div class="summary-item">
                 <h4>💚 Money Received</h4>
                 <div class="summary-value credit-total">
-                    +₹{{ transactions|selectattr(2, 'gt', 0)|map(attribute=2)|sum|round(2) }}
+                    +₹{{ "%.2f"|format(ns.credit) }}
                 </div>
             </div>
             <div class="summary-item">
                 <h4>💔 Money Spent</h4>
                 <div class="summary-value debit-total">
-                    ₹{{ transactions|selectattr(2, 'lt', 0)|map(attribute=2)|sum|round(2) }}
+                    -₹{{ "%.2f"|format(ns.debit|abs) }}
                 </div>
             </div>
         </div>
@@ -238,11 +247,11 @@
             <p>You haven't made any transactions yet.</p>
             <p>Start by depositing money or making a purchase!</p>
             <br>
-            <a href="{{ url_for('user_dashboard') }}" style="color: #4CAF50; text-decoration: none; font-weight: bold;">
+            <a href="{{ url_for('user_dashboard') }}" style="color: #81c784; text-decoration: none; font-weight: bold;">
                 🏠 Back to Dashboard
             </a>
         </div>
         {% endif %}
-    </div>
+    </main>
 </body>
 </html>
