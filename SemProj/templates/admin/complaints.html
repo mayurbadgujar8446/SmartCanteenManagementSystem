@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Complaints - Admin Dashboard</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 20px;
@@ -15,7 +19,7 @@
     }
 
     .container {
-      background-color: rgba(0, 0, 0, 0.7);
+      background-color: rgba(0, 0, 0, 0.75);
       padding: 30px;
       border-radius: 15px;
       box-shadow: 0 0 20px rgba(0,0,0,0.5);
@@ -68,12 +72,20 @@
       align-items: center;
       margin-bottom: 15px;
       flex-wrap: wrap;
+      gap: 10px;
     }
 
     .staff-name {
       font-size: 1.2rem;
       font-weight: bold;
       color: #FF9800;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .complaint-text {
@@ -94,21 +106,27 @@
     }
 
     .priority-high {
-      background: rgba(244, 67, 54, 0.2);
-      color: #f44336;
-      border: 1px solid rgba(244, 67, 54, 0.5);
+      background: rgba(244, 67, 54, 0.25);
+      color: #ef9a9a;
+      border: 1px solid rgba(244, 67, 54, 0.55);
     }
 
     .priority-medium {
-      background: rgba(255, 152, 0, 0.2);
-      color: #FF9800;
-      border: 1px solid rgba(255, 152, 0, 0.5);
+      background: rgba(255, 152, 0, 0.25);
+      color: #ffcc80;
+      border: 1px solid rgba(255, 152, 0, 0.55);
     }
 
     .priority-low {
-      background: rgba(76, 175, 80, 0.2);
-      color: #4CAF50;
-      border: 1px solid rgba(76, 175, 80, 0.5);
+      background: rgba(76, 175, 80, 0.25);
+      color: #a5d6a7;
+      border: 1px solid rgba(76, 175, 80, 0.55);
+    }
+
+    .status-resolved {
+      background: rgba(76, 175, 80, 0.3);
+      color: #81c784;
+      border: 1px solid rgba(76, 175, 80, 0.6);
     }
 
     .rating-display {
@@ -117,22 +135,22 @@
     }
 
     .feedback-meta {
-      background: rgba(33, 150, 243, 0.1);
+      background: rgba(33, 150, 243, 0.12);
       padding: 10px;
       border-radius: 6px;
       margin-bottom: 10px;
-      border: 1px solid rgba(33, 150, 243, 0.3);
+      border: 1px solid rgba(33, 150, 243, 0.35);
       font-size: 14px;
     }
 
     .feedback-type {
       display: inline-block;
-      background: rgba(156, 39, 176, 0.2);
-      color: #9C27B0;
-      padding: 4px 8px;
+      background: rgba(156, 39, 176, 0.3);
+      color: #e1bee7;
+      padding: 4px 10px;
       border-radius: 10px;
       font-size: 12px;
-      margin-right: 10px;
+      margin: 4px 10px 4px 0;
     }
 
     .no-complaints {
@@ -140,12 +158,12 @@
       padding: 60px 20px;
       background: rgba(255, 255, 255, 0.1);
       border-radius: 15px;
-      color: #aaa;
+      color: #ddd;
     }
 
     .no-complaints h3 {
       margin-bottom: 15px;
-      color: #666;
+      color: #fff;
     }
 
     .stats {
@@ -181,8 +199,13 @@
       color: white;
     }
 
-    .resolve-btn:hover {
+    .resolve-btn:hover:not(:disabled) {
       background: #66bb6a;
+    }
+
+    .resolve-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
     }
 
     .delete-btn {
@@ -199,11 +222,11 @@
         flex-direction: column;
         align-items: flex-start;
       }
-      
+
       .container {
         padding: 20px;
       }
-      
+
       h1 {
         font-size: 1.8rem;
       }
@@ -211,10 +234,10 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <a href="{{ url_for('admin_dashboard') }}" class="back-btn">← Back to Dashboard</a>
-    
-    <h1>📋 Customer Complaints & Feedback</h1>
+
+    <h1>📋 Customer Complaints &amp; Feedback</h1>
 
     {% if complaints %}
     <div class="stats">
@@ -227,32 +250,35 @@
       <div class="complaint-card">
         <div class="complaint-header">
           <div class="staff-name">
-            {% if 'Food Quality' in complaint[0] %}🍽️
-            {% elif 'Service' in complaint[0] %}⚡
-            {% elif 'Staff' in complaint[0] %}👥
-            {% elif 'Clean' in complaint[0] %}🧹
-            {% elif 'Positive' in complaint[0] %}🌟
-            {% elif 'Menu' in complaint[0] %}📄
-            {% elif 'Payment' in complaint[0] %}💳
-            {% elif 'Facility' in complaint[0] %}🏢
+            {% if 'Food Quality' in complaint[1] %}🍽️
+            {% elif 'Service' in complaint[1] %}⚡
+            {% elif 'Staff' in complaint[1] %}👥
+            {% elif 'Clean' in complaint[1] %}🧹
+            {% elif 'Positive' in complaint[1] %}🌟
+            {% elif 'Menu' in complaint[1] %}📄
+            {% elif 'Payment' in complaint[1] %}💳
+            {% elif 'Facility' in complaint[1] %}🏢
             {% else %}📅
             {% endif %}
-            {{ complaint[0] }}
+            {{ complaint[1] }}
           </div>
-          
-          <!-- Extract priority from feedback text -->
-          {% if 'Priority: High' in complaint[1] %}
-            <span class="priority-badge priority-high">🔴 HIGH PRIORITY</span>
-          {% elif 'Priority: Medium' in complaint[1] %}
-            <span class="priority-badge priority-medium">🟡 MEDIUM</span>
-          {% elif 'Priority: Low' in complaint[1] %}
-            <span class="priority-badge priority-low">🟢 LOW</span>
-          {% endif %}
+
+          <div class="badges">
+            {% if complaint[4] == 'Resolved' %}
+              <span class="priority-badge status-resolved">✅ RESOLVED</span>
+            {% endif %}
+            {% if 'Priority: High' in complaint[2] %}
+              <span class="priority-badge priority-high">🔴 HIGH PRIORITY</span>
+            {% elif 'Priority: Medium' in complaint[2] %}
+              <span class="priority-badge priority-medium">🟡 MEDIUM</span>
+            {% elif 'Priority: Low' in complaint[2] %}
+              <span class="priority-badge priority-low">🟢 LOW</span>
+            {% endif %}
+          </div>
         </div>
-        
-        <!-- Extract and display structured information -->
+
         <div class="feedback-meta">
-          {% set lines = complaint[1].split('\n') %}
+          {% set lines = complaint[2].split('\n') %}
           {% for line in lines %}
             {% if 'Feedback from:' in line %}
               <div><strong>📧 {{ line }}</strong></div>
@@ -269,17 +295,25 @@
             {% endif %}
           {% endfor %}
         </div>
-        
-        <div class="complaint-text">
-          <!-- Now complaint[2] contains the clean description processed by backend -->
-          {{ complaint[2] if complaint[2] else 'No description provided' }}
-        </div>
-        
+
+        <div class="complaint-text">{{ complaint[3] if complaint[3] else 'No description provided' }}</div>
+
         <div class="complaint-actions">
-          <button class="action-btn resolve-btn" onclick="markResolved('{{ complaint[0] }}', {{ loop.index }})">
-            ✅ Mark as Resolved
+          <button
+            type="button"
+            class="action-btn resolve-btn"
+            data-id="{{ complaint[0] }}"
+            {% if complaint[4] == 'Resolved' %}disabled{% endif %}
+            onclick="markResolved(this)"
+          >
+            {{ '✅ Resolved' if complaint[4] == 'Resolved' else '✅ Mark as Resolved' }}
           </button>
-          <button class="action-btn delete-btn" onclick="deleteComplaint('{{ complaint[0] }}', {{ loop.index }})">
+          <button
+            type="button"
+            class="action-btn delete-btn"
+            data-id="{{ complaint[0] }}"
+            onclick="deleteComplaint(this)"
+          >
             🗑️ Delete
           </button>
         </div>
@@ -293,49 +327,62 @@
       <p>Keep up the excellent service!</p>
     </div>
     {% endif %}
-  </div>
+  </main>
 
   <script>
-    function markResolved(complaintId, cardIndex) {
-      const confirmation = confirm('Mark this complaint as resolved?');
-      if (confirmation) {
-        // For now, just show a success message. This can be extended to update database status
-        alert('✅ Complaint marked as resolved!\n\nNote: This functionality can be extended to update complaint status in the database.');
-      }
-    }
+    const CSRF_TOKEN = {{ csrf_token()|tojson }};
+    const RESOLVE_URL = {{ url_for('admin_resolve_complaint')|tojson }};
+    const DELETE_URL = {{ url_for('admin_delete_complaint')|tojson }};
 
-    function deleteComplaint(complaintId, cardIndex) {
-      const confirmation = confirm('⚠️ Are you sure you want to delete this complaint?\n\nThis action cannot be undone.');
-      if (confirmation) {
-        // Make AJAX request to delete complaint
-        fetch('/admin/delete-complaint', {
+    async function markResolved(button) {
+      const complaintId = parseInt(button.dataset.id, 10);
+      if (!confirm('Mark this complaint as resolved?')) return;
+
+      try {
+        const response = await fetch(RESOLVE_URL, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': CSRF_TOKEN,
           },
-          body: JSON.stringify({
-            complaint_id: complaintId
-          })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            alert('🗑️ ' + data.message);
-            // Remove the complaint card from the DOM
-            const complaintCards = document.querySelectorAll('.complaint-card');
-            if (complaintCards[cardIndex - 1]) {
-              complaintCards[cardIndex - 1].remove();
-            }
-            // Refresh the page to update the complaint count
-            window.location.reload();
-          } else {
-            alert('❌ Error: ' + data.message);
-          }
-        })
-        .catch(error => {
-          console.error('Error:', error);
-          alert('❌ Error deleting complaint. Please try again.');
+          body: JSON.stringify({ complaint_id: complaintId })
         });
+        const data = await response.json();
+        if (data.success) {
+          alert('✅ ' + data.message);
+          window.location.reload();
+        } else {
+          alert('❌ Error: ' + data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Error updating complaint. Please try again.');
+      }
+    }
+
+    async function deleteComplaint(button) {
+      const complaintId = parseInt(button.dataset.id, 10);
+      if (!confirm('⚠️ Are you sure you want to delete this complaint?\n\nThis action cannot be undone.')) return;
+
+      try {
+        const response = await fetch(DELETE_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': CSRF_TOKEN,
+          },
+          body: JSON.stringify({ complaint_id: complaintId })
+        });
+        const data = await response.json();
+        if (data.success) {
+          alert('🗑️ ' + data.message);
+          window.location.reload();
+        } else {
+          alert('❌ Error: ' + data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Error deleting complaint. Please try again.');
       }
     }
   </script>

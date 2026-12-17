@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Delete User - Admin Dashboard</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 20px;
@@ -15,12 +19,12 @@
     }
 
     .container {
-      background-color: rgba(0, 0, 0, 0.7);
+      background-color: rgba(0, 0, 0, 0.75);
       padding: 40px;
       border-radius: 15px;
       box-shadow: 0 0 20px rgba(0,0,0,0.5);
       max-width: 500px;
-      margin: 50px auto;
+      margin: 30px auto;
     }
 
     h1 {
@@ -77,7 +81,6 @@
       background: rgba(255,255,255,0.2);
       color: white;
       font-size: 16px;
-      box-sizing: border-box;
       transition: 0.3s;
     }
 
@@ -88,7 +91,7 @@
     }
 
     .form-group input::placeholder {
-      color: rgba(255,255,255,0.6);
+      color: rgba(255,255,255,0.65);
     }
 
     .delete-btn {
@@ -120,15 +123,15 @@
     }
 
     .flash-success {
-      background: rgba(76, 175, 80, 0.2);
-      border: 1px solid rgba(76, 175, 80, 0.5);
-      color: #4CAF50;
+      background: rgba(76, 175, 80, 0.25);
+      border: 1px solid rgba(76, 175, 80, 0.6);
+      color: #81c784;
     }
 
     .flash-error {
-      background: rgba(244, 67, 54, 0.2);
-      border: 1px solid rgba(244, 67, 54, 0.5);
-      color: #f44336;
+      background: rgba(244, 67, 54, 0.25);
+      border: 1px solid rgba(244, 67, 54, 0.6);
+      color: #ef9a9a;
     }
 
     .info-box {
@@ -140,7 +143,7 @@
     }
 
     .info-box h4 {
-      color: #f44336;
+      color: #ef9a9a;
       margin-bottom: 10px;
     }
 
@@ -152,7 +155,7 @@
 
     .info-list li {
       margin-bottom: 8px;
-      padding-left: 20px;
+      padding-left: 24px;
       position: relative;
     }
 
@@ -161,12 +164,19 @@
       position: absolute;
       left: 0;
     }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px 20px;
+        margin: 16px auto;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <a href="{{ url_for('admin_dashboard') }}" class="back-btn">← Back to Dashboard</a>
-    
+
     <h1>❌ Delete User Account</h1>
 
     <div class="warning">
@@ -174,11 +184,11 @@
       <strong>DANGER ZONE:</strong> This action will permanently delete the user account and cannot be undone.
     </div>
 
-    {% with messages = get_flashed_messages() %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
-        <div class="flash-messages">
-          {% for message in messages %}
-            <div class="flash-message {% if 'success' in message or 'deleted' in message %}flash-success{% else %}flash-error{% endif %}">
+        <div class="flash-messages" role="alert">
+          {% for category, message in messages %}
+            <div class="flash-message {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">
               {{ message }}
             </div>
           {% endfor %}
@@ -186,11 +196,11 @@
       {% endif %}
     {% endwith %}
 
-    <form method="POST" onsubmit="return confirmDeletion()">
+    <form method="POST" action="{{ url_for('admin_delete_user') }}" onsubmit="return confirmDeletion()">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="form-group">
         <label for="email">User Email Address:</label>
-        <input type="email" id="email" name="email" 
-               placeholder="Enter the email of the user to delete" required>
+        <input type="email" id="email" name="email" placeholder="Enter the email of the user to delete" required>
       </div>
 
       <button type="submit" class="delete-btn">
@@ -204,38 +214,37 @@
         <li>User account and profile information</li>
         <li>All order history</li>
         <li>All transaction records</li>
+        <li>Submitted feedback/complaints</li>
         <li>Balance and reward points</li>
-        <li>User will be notified via email</li>
+        <li>User will be notified via email (when configured)</li>
       </ul>
     </div>
-  </div>
+  </main>
 
   <script>
     function confirmDeletion() {
-      const email = document.getElementById('email').value;
+      const email = document.getElementById('email').value.trim();
       if (!email) {
         alert('Please enter an email address');
         return false;
       }
-      
+
       const confirmation = confirm(
         `⚠️ PERMANENT DELETION WARNING ⚠️\n\n` +
         `Are you absolutely sure you want to delete the user account:\n${email}\n\n` +
         `This action will:\n` +
         `• Delete all user data permanently\n` +
-        `• Remove all order and transaction history\n` +
+        `• Remove all order, transaction, and complaint history\n` +
         `• Cannot be undone\n\n` +
         `Type "DELETE" in the next prompt to confirm.`
       );
-      
+
       if (confirmation) {
         const finalConfirm = prompt('Type "DELETE" to confirm permanent deletion:');
         if (finalConfirm === "DELETE") {
           return true;
-        } else {
-          alert('Deletion cancelled - incorrect confirmation text');
-          return false;
         }
+        alert('Deletion cancelled - incorrect confirmation text');
       }
       return false;
     }

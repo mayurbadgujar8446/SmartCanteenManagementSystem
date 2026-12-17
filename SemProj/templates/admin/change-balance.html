@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Change User Balance - Admin Dashboard</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 20px;
@@ -15,12 +19,12 @@
     }
 
     .container {
-      background-color: rgba(0, 0, 0, 0.7);
+      background-color: rgba(0, 0, 0, 0.75);
       padding: 40px;
       border-radius: 15px;
       box-shadow: 0 0 20px rgba(0,0,0,0.5);
       max-width: 500px;
-      margin: 50px auto;
+      margin: 30px auto;
     }
 
     h1 {
@@ -59,20 +63,19 @@
       padding: 12px 15px;
       border: none;
       border-radius: 8px;
-      background: rgba(255,255,255,0.3);
-      color: #000;
+      background: rgba(255,255,255,0.9);
+      color: #111;
       font-size: 16px;
       transition: 0.3s;
-      box-sizing: border-box;
     }
 
     input:focus {
-      background: rgba(255,255,255,0.5);
-      outline: none;
+      background: #fff;
+      outline: 2px solid #4CAF50;
     }
 
     input::placeholder {
-      color: #666;
+      color: #555;
     }
 
     .btn {
@@ -99,18 +102,17 @@
 
     .flash-message {
       padding: 10px 15px;
-      border-radius: 5px;
+      border-radius: 6px;
       margin-bottom: 10px;
+      color: white;
     }
 
     .flash-success {
-      background: rgba(76, 175, 80, 0.7);
-      color: white;
+      background: rgba(76, 175, 80, 0.75);
     }
 
     .flash-error {
-      background: rgba(244, 67, 54, 0.7);
-      color: white;
+      background: rgba(244, 67, 54, 0.75);
     }
 
     .warning {
@@ -126,12 +128,19 @@
       font-size: 1.2rem;
       margin-right: 10px;
     }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px 20px;
+        margin: 16px auto;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <a href="{{ url_for('admin_dashboard') }}" class="back-btn">← Back to Dashboard</a>
-    
+
     <h1>💳 Change User Balance</h1>
 
     <div class="warning">
@@ -139,17 +148,18 @@
       <strong>Warning:</strong> This action will directly modify the user's balance. Use with caution.
     </div>
 
-    {% with messages = get_flashed_messages() %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
-        <div class="flash-messages">
-          {% for message in messages %}
-            <div class="flash-message flash-success">{{ message }}</div>
+        <div class="flash-messages" role="alert">
+          {% for category, message in messages %}
+            <div class="flash-message {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}">{{ message }}</div>
           {% endfor %}
         </div>
       {% endif %}
     {% endwith %}
 
     <form method="POST" action="{{ url_for('admin_change_balance') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="form-group">
         <label for="email">User Email Address</label>
         <input type="email" id="email" name="email" placeholder="Enter user's email address" required>
@@ -167,11 +177,10 @@
       <h4>Instructions:</h4>
       <ul>
         <li>Enter the user's registered email address</li>
-        <li>Enter the new balance amount (must be positive)</li>
-        <li>The user will be notified of the balance change</li>
-        <li>This action cannot be undone</li>
+        <li>Enter the new balance amount (0 or greater)</li>
+        <li>Balance updates take effect immediately and are recorded in transaction history</li>
       </ul>
     </div>
-  </div>
+  </main>
 </body>
 </html>

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>All Users - Admin Dashboard</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 20px;
@@ -15,7 +19,7 @@
     }
 
     .container {
-      background-color: rgba(0, 0, 0, 0.7);
+      background-color: rgba(0, 0, 0, 0.75);
       padding: 30px;
       border-radius: 15px;
       box-shadow: 0 0 20px rgba(0,0,0,0.5);
@@ -45,7 +49,7 @@
 
     .user-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 20px;
     }
 
@@ -73,6 +77,7 @@
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .label {
@@ -82,6 +87,7 @@
 
     .value {
       color: white;
+      word-break: break-word;
     }
 
     .balance {
@@ -101,12 +107,18 @@
       text-align: center;
       margin-bottom: 30px;
     }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <a href="{{ url_for('admin_dashboard') }}" class="back-btn">← Back to Dashboard</a>
-    
+
     <h1>👥 All Registered Users</h1>
 
     {% if users %}
@@ -124,11 +136,11 @@
         </div>
         <div class="user-detail">
           <span class="label">Balance:</span>
-          <span class="value balance">₹{{ user[4] }}</span>
+          <span class="value balance">₹{{ "%.2f"|format((user[3] or 0)|float) }}</span>
         </div>
         <div class="user-detail">
           <span class="label">RB Points:</span>
-          <span class="value points">{{ user[5] }}</span>
+          <span class="value points">{{ "%.2f"|format((user[4] or 0)|float) }}</span>
         </div>
       </div>
       {% endfor %}
@@ -138,6 +150,6 @@
       <p>No users registered yet.</p>
     </div>
     {% endif %}
-  </div>
+  </main>
 </body>
 </html>

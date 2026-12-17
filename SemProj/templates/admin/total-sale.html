@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Total Sales - Admin Dashboard</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 20px;
@@ -15,7 +19,7 @@
     }
 
     .container {
-      background-color: rgba(0, 0, 0, 0.7);
+      background-color: rgba(0, 0, 0, 0.75);
       padding: 30px;
       border-radius: 15px;
       box-shadow: 0 0 20px rgba(0,0,0,0.5);
@@ -43,13 +47,17 @@
       background: rgba(255, 255, 255, 0.3);
     }
 
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       background: rgba(255, 255, 255, 0.1);
       border-radius: 10px;
       overflow: hidden;
-      margin-bottom: 20px;
     }
 
     th, td {
@@ -80,38 +88,51 @@
       font-weight: bold;
       margin-bottom: 10px;
     }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+
+      th, td {
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <a href="{{ url_for('admin_dashboard') }}" class="back-btn">← Back to Dashboard</a>
-    
+
     <h1>📈 Total Sales Report</h1>
 
     {% if sales %}
-    <table>
-      <thead>
-        <tr>
-          <th>No.</th>
-          <th>Item</th>
-          <th>Quantity Sold</th>
-          <th>Revenue (₹)</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for sale in sales %}
-        <tr>
-          <td>{{ sale[0] }}</td>
-          <td>{{ sale[1] }}</td>
-          <td>{{ sale[2] }}</td>
-          <td>₹{{ sale[3] }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Item</th>
+            <th>Quantity Sold</th>
+            <th>Revenue (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sale in sales %}
+          <tr>
+            <td>{{ sale[0] }}</td>
+            <td>{{ sale[1] }}</td>
+            <td>{{ sale[2] or 0 }}</td>
+            <td>₹{{ "%.2f"|format((sale[3] or 0)|float) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
     <div class="total-box">
-      <div class="total-amount">₹{{ total }}</div>
+      <div class="total-amount">₹{{ "%.2f"|format((total or 0)|float) }}</div>
       <div>Total Revenue</div>
     </div>
     {% else %}
@@ -119,6 +140,6 @@
       <p>No sales data available yet.</p>
     </div>
     {% endif %}
-  </div>
+  </main>
 </body>
 </html>
